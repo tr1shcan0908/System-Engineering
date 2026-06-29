@@ -17,13 +17,42 @@ from .models import AllocationResult, DecisionResult, DispatchResult, FloodResul
 from .region import LAND_USE_CODES
 
 SCENARIO_LABELS = {"moderate": "中等降雨", "heavy": "强降雨", "extreme": "极端暴雨", "typhoon": "台风暴雨"}
+CHINESE_FONT_CANDIDATES = [
+    "Noto Sans SC",
+    "Noto Sans CJK SC",
+    "Microsoft YaHei",
+    "SimHei",
+    "SimSun",
+    "KaiTi",
+    "FangSong",
+    "STSong",
+    "STKaiti",
+    "STFangsong",
+    "WenQuanYi Zen Hei",
+    "Droid Sans Fallback",
+]
+WINDOWS_CHINESE_FONT_FILES = [
+    Path("C:/Windows/Fonts/NotoSansSC-VF.ttf"),
+    Path("C:/Windows/Fonts/msyh.ttc"),
+    Path("C:/Windows/Fonts/simhei.ttf"),
+    Path("C:/Windows/Fonts/simsun.ttc"),
+    Path("C:/Windows/Fonts/simkai.ttf"),
+    Path("C:/Windows/Fonts/simfang.ttf"),
+]
 
 
 def _configure_chinese_font() -> None:
-    candidates = ["Noto Sans CJK SC", "Noto Sans CJK JP", "WenQuanYi Zen Hei", "Droid Sans Fallback", "DejaVu Sans"]
+    for font_path in WINDOWS_CHINESE_FONT_FILES:
+        if font_path.exists():
+            try:
+                font_manager.fontManager.addfont(str(font_path))
+            except (OSError, RuntimeError):
+                pass
+
     available = {font.name for font in font_manager.fontManager.ttflist}
-    for name in candidates:
+    for name in CHINESE_FONT_CANDIDATES:
         if name in available:
+            plt.rcParams["font.family"] = "sans-serif"
             plt.rcParams["font.sans-serif"] = [name, "DejaVu Sans"]
             break
     plt.rcParams["axes.unicode_minus"] = False
